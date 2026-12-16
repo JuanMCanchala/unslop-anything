@@ -201,8 +201,25 @@ test("record reads router calls without picking up ordinary push and replace cal
     "res.\n  redirect(302, '/v');",
     'permanentRedirect("/account/" + id);',
     "redirect(303, `/u/${id}`);",
+    'redirect("/t" + id as Route);',
+    'redirect("/s" as Route + x);',
+    'redirect(303, url as Route);',
   ].join("\n");
   assert.deepStrictEqual(values(redirects, "+page.server.ts"), ["link /account", "link /home", "link /login", "link /pricing"]);
+  // a typed route cast is still the whole path (issue #1795)
+  const casts = [
+    'redirect("/login" as Route);',
+    'permanentRedirect("/pricing" as Route);',
+    'redirect("/a" as Route<"/a">);',
+    'redirect("/b" as __next_route_internal_types__.RouteImpl<"/b">);',
+    'redirect("/c" satisfies Route);',
+    'redirect("/e" as Route<Extract<Paths, string>>);',
+    'redirect("/f" as Route <"/f">);',
+    'redirect("/account/" + id);',
+    'redirect(303, url);',
+    'redirect("/d" as Route + x);',
+  ].join("\n");
+  assert.deepStrictEqual(values(casts, "page.tsx"), ["link /a", "link /b", "link /c", "link /e", "link /f", "link /login", "link /pricing"]);
 
   // Flutter's Navigator and go_router (issue #1354)
   const dart = [
